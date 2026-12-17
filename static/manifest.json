@@ -1,0 +1,17 @@
+{
+  "name": "Govee Curtain GIF Studio",
+  "short_name": "Curtain Studio",
+  "description": "AI-powered 20x26 LED pixel-art GIF studio for Govee Curtain Lights",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

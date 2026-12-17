@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <title>Curtain GIF Studio</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121621;
+      --surface2: #191f2e;
+      --border: #263046;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom)) 14px;
+      max-width: 680px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 2px 10px;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img { width: 32px; height: 32px; }
+    .brand h1 { font-size: 1.1rem; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.75rem; color: var(--muted); display: block; }
+    select, textarea, input, button {
+      font-family: inherit;
+      color: var(--text);
+    }
+    .preset-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      max-width: 195px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .prompt-box textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      resize: vertical;
+      min-height: 82px;
+    }
+    .prompt-box textarea:focus, .refine-row input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip:active, .chip:hover { color: var(--text); border-color: var(--accent); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #06101c;
+    }
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      padding: 9px 12px;
+    }
+    .btn-good {
+      background: var(--good);
+      color: #04130a;
+      flex: 1;
+    }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(239,68,68,0.4);
+      color: var(--bad);
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .curtain-frame {
+      background: #030407;
+      border: 1px solid #1e2638;
+      border-radius: 14px;
+      padding: 12px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-shadow: inset 0 0 36px rgba(0,0,0,0.9);
+    }
+    #ledCanvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+    }
+    .meta-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+    }
+    .pill.good { border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .pill.warn { border-color: rgba(245,158,11,0.45); color: #fde68a; }
+    .controls-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scrubber { flex: 1; accent-color: var(--accent); }
+    .actions-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .refine-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .refine-row input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .status.error { color: var(--bad); }
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(56,189,248,0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    details.code-box {
+      width: 100%;
+      margin-top: 8px;
+      background: #0b0e16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    details.code-box summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    details.code-box pre {
+      margin: 8px 0 0;
+      font-size: 0.72rem;
+      overflow-x: auto;
+      color: #cbd5e1;
+      max-height: 280px;
+    }
+    .gallery-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin: 0 0 10px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .gal-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gal-item.active { border-color: var(--accent); }
+    .gal-item img {
+      width: 100%;
+      aspect-ratio: 20 / 26;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: #000;
+      border-radius: 6px;
+    }
+    .gal-item .g-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gal-item .g-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .tip {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/static/icon.svg" alt="Curtain Studio" />
+      <div>
+        <h1>Curtain GIF Studio</h1>
+        <span>AI LED Matrix Animator</span>
+      </div>
+    </div>
+    <select id="presetSelect" class="preset-select" aria-label="Device preset">
+      <option value="20x26">H70B3 · 20×26</option>
+      <option value="30x32">H70BC Pro · 30×32</option>
+      <option value="40x26">H70B3 ×2 · 40×26</option>
+    </select>
+  </header>
+
+  <section class="card prompt-box">
+    <textarea id="promptInput" placeholder="Describe your LED curtain animation... e.g. Christmas icons (tree, Santa, reindeer, candy cane, wreath) on black background, slight animation on each, fading smoothly 10s each"></textarea>
+    <div class="chips">
+      <button type="button" class="chip" data-prompt="Christmas icons: Christmas tree with twinkling lights, Santa Claus, reindeer with glowing red nose, candy cane, and wreath with red bow on a pure black background. Slight animation on each icon, fading smoothly out and into the next, 10 seconds each.">🎄 Christmas Icons (10s fades)</button>
+      <button type="button" class="chip" data-prompt="A bright green Christmas tree with twinkling multicolor ornaments, golden star on top, and gentle falling white snowflakes on a pure black background, 12 seconds seamless loop.">❄️ Twinkling Tree &amp; Snow</button>
+      <button type="button" class="chip" data-prompt="Cozy flickering pixel-art fireplace flames in bright red, orange, and yellow with rising glowing embers on a pure black background, 8 seconds smooth loop.">🔥 Cozy Fireplace</button>
+      <button type="button" class="chip" data-prompt="Neon retro synthwave sunset with twinkling stars and a glowing grid horizon on a pure black background, 10 seconds loop.">🌅 Neon Synthwave</button>
+    </div>
+    <button id="generateBtn" class="btn btn-primary" type="button">✨ Generate LED Animation</button>
+    <div id="statusMsg" class="status"><span class="spinner"></span><span id="statusText">Generating with Gemini...</span></div>
+  </section>
+
+  <section id="previewCard" class="card" style="display:none;">
+    <div class="stage-wrap">
+      <div class="meta-bar">
+        <strong id="animTitle" style="color:var(--text);font-size:0.98rem;">—</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span id="statDim" class="pill">20×26</span>
+          <span id="statDur" class="pill">0s</span>
+          <span id="statSize" class="pill good">0 KB</span>
+        </div>
+      </div>
+
+      <div class="curtain-frame">
+        <canvas id="ledCanvas" width="320" height="416"></canvas>
+      </div>
+
+      <div class="controls-row">
+        <button id="playPauseBtn" class="btn btn-secondary" type="button">⏸</button>
+        <input id="scrubber" class="scrubber" type="range" min="0" max="0" value="0" />
+        <button id="viewModeBtn" class="btn btn-secondary" type="button" title="Toggle LED dots vs flat pixels">LEDs</button>
+      </div>
+
+      <div class="actions-row">
+        <button id="shareBtn" class="btn btn-good" type="button">📲 Save / Share GIF (20×26)</button>
+        <button id="download5xBtn" class="btn btn-secondary" type="button">5× (100×130)</button>
+        <button id="deleteBtn" class="btn btn-danger" type="button">🗑</button>
+      </div>
+
+      <div class="tip">
+        Upload in <strong>Govee Home App → DIY → + → GIF</strong>, then switch to it anytime from Home Assistant (<code>light.curtain_lights</code>).
+      </div>
+
+      <div class="refine-row">
+        <input id="refineInput" type="text" placeholder="Tweak it... e.g. make the star brighter or slow down fade" />
+        <button id="refineBtn" class="btn btn-secondary" type="button">Refine</button>
+      </div>
+
+      <details class="code-box">
+        <summary>View generated Python (Pillow) script</summary>
+        <pre id="codeView"></pre>
+      </details>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="gallery-title">
+      <span>Saved Animations</span>
+      <span id="galleryCount" style="font-weight:400;">0</span>
+    </div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </section>
+
+  <script>
+    const state = {
+      currentId: null,
+      meta: null,
+      preview: null,
+      playing: true,
+      frameIdx: 0,
+      timer: null,
+      ledMode: true,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("ledCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function setStatus(msg, isError = false, loading = false) {
+      const el = $("statusMsg");
+      el.style.display = msg ? "flex" : "none";
+      el.className = "status" + (isError ? " error" : "");
+      el.querySelector(".spinner").style.display = loading ? "inline-block" : "none";
+      $("statusText").textContent = msg;
+    }
+
+    function getGridSize() {
+      const [w, h] = $("presetSelect").value.split("x").map(Number);
+      return { width: w || 20, height: h || 26 };
+    }
+
+    function drawFrame(idx) {
+      if (!state.preview || !state.preview.frames.length) return;
+      const { width, height, frames } = state.preview;
+      const frame = frames[idx % frames.length];
+      const hex = frame.p;
+
+      const cell = Math.max(10, Math.min(18, Math.floor(340 / width)));
+      const cw = width * cell;
+      const ch = height * cell;
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      ctx.fillStyle = "#030407";
+      ctx.fillRect(0, 0, cw, ch);
+
+      if (state.ledMode) {
+        // Subtle vertical curtain wires
+        ctx.strokeStyle = "rgba(148,163,184,0.10)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < width; x++) {
+          const cx = x * cell + cell / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, 0);
+          ctx.lineTo(cx, ch);
+          ctx.stroke();
+        }
+      }
+
+      const radius = cell * 0.36;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const off = (y * width + x) * 6;
+          const r = parseInt(hex.slice(off, off + 2), 16);
+          const g = parseInt(hex.slice(off + 2, off + 4), 16);
+          const b = parseInt(hex.slice(off + 4, off + 6), 16);
+
+          if (!state.ledMode) {
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillRect(x * cell, y * cell, cell - 1, cell - 1);
+          } else {
+            const cx = x * cell + cell / 2;
+            const cy = y * cell + cell / 2;
+            const lum = r + g + b;
+            if (lum < 12) {
+              // Off LED bead
+              ctx.fillStyle = "rgba(45,55,72,0.28)";
+              ctx.beginPath();
+              ctx.arc(cx, cy, radius * 0.65, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Soft glow halo
+              ctx.fillStyle = `rgba(${r},${g},${b},0.28)`;
+              ctx.beginPath();
+              ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
+              ctx.fill();
+              // Bright LED core
+              ctx.fillStyle = `rgb(${r},${g},${b})`;
+              ctx.beginPath();
+              ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+      $("scrubber").value = idx;
+    }
+
+    function stopPlayback() {
+      if (state.timer) {
+        clearTimeout(state.timer);
+        state.timer = null;
+      }
+    }
+
+    function scheduleNext() {
+      stopPlayback();
+      if (!state.playing || !state.preview || !state.preview.frames.length) return;
+      drawFrame(state.frameIdx);
+      const dur = state.preview.frames[state.frameIdx].d || 150;
+      state.timer = setTimeout(() => {
+        state.frameIdx = (state.frameIdx + 1) % state.preview.frames.length;
+        scheduleNext();
+      }, dur);
+    }
+
+    function loadAnimationPayload(data) {
+      state.currentId = data.meta.id;
+      state.meta = data.meta;
+      state.preview = data.preview;
+      state.frameIdx = 0;
+      state.playing = true;
+      $("playPauseBtn").textContent = "⏸";
+
+      $("previewCard").style.display = "block";
+      $("animTitle").textContent = data.meta.title;
+      $("statDim").textContent = `${data.meta.width}×${data.meta.height} · ${data.meta.frame_count}f`;
+      $("statDur").textContent = `${(data.meta.total_duration_ms / 1000).toFixed(1)}s`;
+      const kb = (data.meta.native_bytes / 1024).toFixed(1);
+      $("statSize").textContent = `${kb} KB`;
+      $("statSize").className = "pill " + (data.meta.native_bytes <= 650000 ? "good" : "warn");
+      $("shareBtn").textContent = `📲 Save / Share GIF (${data.meta.width}×${data.meta.height})`;
+      $("download5xBtn").textContent = `5× (${data.meta.width * 5}×${data.meta.height * 5})`;
+      $("scrubber").max = Math.max(0, data.preview.frames.length - 1);
+      $("codeView").textContent = data.code || "";
+
+      scheduleNext();
+      refreshGallery();
+    }
+
+    async function refreshGallery() {
+      try {
+        const res = await fetch("/api/animations");
+        const data = await res.json();
+        const items = data.animations || [];
+        $("galleryCount").textContent = `${items.length}`;
+        const grid = $("galleryGrid");
+        if (!items.length) {
+          grid.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">No animations yet — generate your first one above!</div>`;
+          return;
+        }
+        grid.innerHTML = items.map((item) => `
+          <div class="gal-item ${item.id === state.currentId ? "active" : ""}" data-id="${item.id}">
+            <img src="/api/animations/${item.id}/gif?scale=5&t=${encodeURIComponent(item.updated_at || item.created_at)}" alt="${item.title}" loading="lazy" />
+            <div class="g-title">${item.title}</div>
+            <div class="g-sub">
+              <span>${item.width}×${item.height}</span>
+              <span>${(item.total_duration_ms / 1000).toFixed(0)}s · ${(item.native_bytes / 1024).toFixed(0)}KB</span>
+            </div>
+          </div>
+        `).join("");
+        grid.querySelectorAll(".gal-item").forEach((el) => {
+          el.addEventListener("click", () => openAnimation(el.dataset.id));
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function openAnimation(id) {
+      setStatus("Loading animation...", false, true);
+      try {
+        const res = await fetch(`/api/animations/${id}`);
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        loadAnimationPayload(data);
+        setStatus("");
+      } catch (err) {
+        setStatus(`Load failed: ${err.message}`, true);
+      }
+    }
+
+    async function downloadOrShare(scale) {
+      if (!state.currentId || !state.meta) return;
+      const url = `/api/animations/${state.currentId}/gif?scale=${scale}`;
+      const safeName = (state.meta.title || state.currentId).replace(/[^a-zA-Z0-9_-]+/g, "_");
+      const filename = `${safeName}_${state.meta.width}x${state.meta.height}${scale >= 5 ? "_5x" : ""}.gif`;
+
+      if (scale === 1 && navigator.share && navigator.canShare) {
+        try {
+          const resp = await fetch(url);
+          const blob = await resp.blob();
+          const file = new File([blob], filename, { type: "image/gif" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: state.meta.title, files: [file] });
+            return;
+          }
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    $("generateBtn").addEventListener("click", async () => {
+      const prompt = $("promptInput").value.trim();
+      if (!prompt) {
+        setStatus("Enter a description first.", true);
+        return;
+      }
+      const { width, height } = getGridSize();
+      $("generateBtn").disabled = true;
+      setStatus(`Asking Gemini to code your ${width}×${height} LED animation...`, false, true);
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, width, height }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Generation failed");
+        loadAnimationPayload(data);
+        setStatus("");
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        $("generateBtn").disabled = false;
+      }
+    });
+
+    $("refineBtn").addEventListener("click", async () => {
+      const instruction = $("refineInput").value.trim();
+      if (!instruction || !state.currentId) return;
+      $("refineBtn").disabled = true;
+      setStatus("Refining animation with Gemini...", false, true);
+      try {
+        const res = await fetch(`/api/animations/${state.currentId}/refine`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ instruction }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Refinement failed");
+        $("refineInput").value = "";
+        loadAnimationPayload(data);
+        setStatus("");
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        $("refineBtn").disabled = false;
+      }
+    });
+
+    $("playPauseBtn").addEventListener("click", () => {
+      state.playing = !state.playing;
+      $("playPauseBtn").textContent = state.playing ? "⏸" : "▶";
+      if (state.playing) scheduleNext();
+      else stopPlayback();
+    });
+
+    $("scrubber").addEventListener("input", (e) => {
+      state.playing = false;
+      $("playPauseBtn").textContent = "▶";
+      stopPlayback();
+      state.frameIdx = Number(e.target.value);
+      drawFrame(state.frameIdx);
+    });
+
+    $("viewModeBtn").addEventListener("click", () => {
+      state.ledMode = !state.ledMode;
+      $("viewModeBtn").textContent = state.ledMode ? "LEDs" : "Grid";
+      drawFrame(state.frameIdx);
+    });
+
+    $("shareBtn").addEventListener("click", () => downloadOrShare(1));
+    $("download5xBtn").addEventListener("click", () => downloadOrShare(5));
+
+    $("deleteBtn").addEventListener("click", async () => {
+      if (!state.currentId || !confirm("Delete this saved animation?")) return;
+      await fetch(`/api/animations/${state.currentId}`, { method: "DELETE" });
+      stopPlayback();
+      state.currentId = null;
+      $("previewCard").style.display = "none";
+      refreshGallery();
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        $("promptInput").value = chip.dataset.prompt;
+        $("promptInput").focus();
+      });
+    });
+
+    refreshGallery();
+  </script>
+</body>
+</html>
