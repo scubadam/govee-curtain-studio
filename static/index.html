@@ -41,18 +41,11 @@
       padding: 14px 2px 10px;
       gap: 10px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { width: 32px; height: 32px; }
     .brand h1 { font-size: 1.1rem; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
     .brand span { font-size: 0.75rem; color: var(--muted); display: block; }
-    select, textarea, input, button {
-      font-family: inherit;
-      color: var(--text);
-    }
+    select, textarea, input, button { font-family: inherit; color: var(--text); }
     .preset-select {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -83,12 +76,7 @@
       outline: 2px solid var(--accent);
       border-color: transparent;
     }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0 12px;
-    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
     .chip {
       background: var(--surface2);
       border: 1px solid var(--border);
@@ -99,6 +87,23 @@
       cursor: pointer;
     }
     .chip:active, .chip:hover { color: var(--text); border-color: var(--accent); }
+    .options-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .toggle-label input { accent-color: var(--accent); width: 16px; height: 16px; }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -123,14 +128,10 @@
       background: var(--surface2);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       padding: 9px 12px;
     }
-    .btn-good {
-      background: var(--good);
-      color: #04130a;
-      flex: 1;
-    }
+    .btn-good { background: var(--good); color: #04130a; flex: 1; }
     .btn-danger {
       background: transparent;
       border: 1px solid rgba(239,68,68,0.4);
@@ -138,28 +139,18 @@
       padding: 7px 10px;
       font-size: 0.78rem;
     }
-    .stage-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .curtain-frame {
       background: #030407;
       border: 1px solid #1e2638;
       border-radius: 14px;
-      padding: 12px;
+      padding: 10px;
       width: 100%;
       display: flex;
       justify-content: center;
       box-shadow: inset 0 0 36px rgba(0,0,0,0.9);
     }
-    #ledCanvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 6px;
-      display: block;
-    }
+    #ledCanvas { max-width: 100%; height: auto; border-radius: 8px; display: block; }
     .meta-bar {
       width: 100%;
       display: flex;
@@ -182,26 +173,10 @@
     }
     .pill.good { border-color: rgba(34,197,94,0.45); color: #86efac; }
     .pill.warn { border-color: rgba(245,158,11,0.45); color: #fde68a; }
-    .controls-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .controls-row { width: 100%; display: flex; align-items: center; gap: 8px; }
     .scrubber { flex: 1; accent-color: var(--accent); }
-    .actions-row {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .refine-row {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-      margin-top: 10px;
-    }
+    .actions-row { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .refine-row { display: flex; gap: 8px; width: 100%; margin-top: 10px; }
     .refine-row input {
       flex: 1;
       background: var(--surface2);
@@ -210,6 +185,18 @@
       padding: 10px 12px;
       font-size: 0.88rem;
     }
+    .cal-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cal-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .cal-btn:hover { border-color: var(--accent); }
     .status {
       font-size: 0.85rem;
       color: var(--accent);
@@ -235,11 +222,7 @@
       border-radius: 10px;
       padding: 8px 10px;
     }
-    details.code-box summary {
-      cursor: pointer;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    details.code-box summary { cursor: pointer; font-size: 0.8rem; color: var(--muted); }
     details.code-box pre {
       margin: 8px 0 0;
       font-size: 0.72rem;
@@ -247,8 +230,8 @@
       color: #cbd5e1;
       max-height: 280px;
     }
-    .gallery-title {
-      font-size: 0.88rem;
+    .section-title {
+      font-size: 0.86rem;
       font-weight: 600;
       margin: 0 0 10px;
       color: var(--muted);
@@ -280,25 +263,9 @@
       background: #000;
       border-radius: 6px;
     }
-    .gal-item .g-title {
-      font-size: 0.8rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .gal-item .g-sub {
-      font-size: 0.7rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-    .tip {
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.4;
-      margin-top: 8px;
-    }
+    .gal-item .g-title { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gal-item .g-sub { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .tip { font-size: 0.76rem; color: var(--muted); line-height: 1.4; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -320,10 +287,16 @@
   <section class="card prompt-box">
     <textarea id="promptInput" placeholder="Describe your LED curtain animation... e.g. Christmas icons (tree, Santa, reindeer, candy cane, wreath) on black background, slight animation on each, fading smoothly 10s each"></textarea>
     <div class="chips">
-      <button type="button" class="chip" data-prompt="Christmas icons: Christmas tree with twinkling lights, Santa Claus, reindeer with glowing red nose, candy cane, and wreath with red bow on a pure black background. Slight animation on each icon, fading smoothly out and into the next, 10 seconds each.">🎄 Christmas Icons (10s fades)</button>
-      <button type="button" class="chip" data-prompt="A bright green Christmas tree with twinkling multicolor ornaments, golden star on top, and gentle falling white snowflakes on a pure black background, 12 seconds seamless loop.">❄️ Twinkling Tree &amp; Snow</button>
-      <button type="button" class="chip" data-prompt="Cozy flickering pixel-art fireplace flames in bright red, orange, and yellow with rising glowing embers on a pure black background, 8 seconds smooth loop.">🔥 Cozy Fireplace</button>
+      <button type="button" class="chip" data-prompt="Christmas icons: Christmas tree with twinkling lights, Santa Claus, reindeer with glowing red nose, candy cane, and wreath with red bow on a pure black background. Slight animation on each icon, fading smoothly out and into the next using gamma 2.2, 10 seconds each.">🎄 Christmas Icons (10s fades)</button>
+      <button type="button" class="chip" data-prompt="A bright pine green Christmas tree with twinkling multicolor ornaments, golden star on top, and gentle falling white snowflakes on a pure black background, 12 seconds seamless loop.">❄️ Twinkling Tree &amp; Snow</button>
+      <button type="button" class="chip" data-prompt="Cozy flickering pixel-art fireplace flames in bright red, orange, and warm gold with rising glowing embers on a pure black background, 8 seconds smooth loop.">🔥 Cozy Fireplace</button>
       <button type="button" class="chip" data-prompt="Neon retro synthwave sunset with twinkling stars and a glowing grid horizon on a pure black background, 10 seconds loop.">🌅 Neon Synthwave</button>
+    </div>
+    <div class="options-bar">
+      <label class="toggle-label">
+        <input id="safeZoneToggle" type="checkbox" checked />
+        <span>Window Safe Zone (keep icons above hedge, rows 2–19)</span>
+      </label>
     </div>
     <button id="generateBtn" class="btn btn-primary" type="button">✨ Generate LED Animation</button>
     <div id="statusMsg" class="status"><span class="spinner"></span><span id="statusText">Generating with Gemini...</span></div>
@@ -341,13 +314,13 @@
       </div>
 
       <div class="curtain-frame">
-        <canvas id="ledCanvas" width="320" height="416"></canvas>
+        <canvas id="ledCanvas" width="360" height="468"></canvas>
       </div>
 
       <div class="controls-row">
         <button id="playPauseBtn" class="btn btn-secondary" type="button">⏸</button>
         <input id="scrubber" class="scrubber" type="range" min="0" max="0" value="0" />
-        <button id="viewModeBtn" class="btn btn-secondary" type="button" title="Toggle LED dots vs flat pixels">LEDs</button>
+        <button id="viewModeBtn" class="btn btn-secondary" type="button" title="Cycle preview mode: Window / Dark LEDs / Pixel Grid">Window</button>
       </div>
 
       <div class="actions-row">
@@ -373,7 +346,21 @@
   </section>
 
   <section class="card">
-    <div class="gallery-title">
+    <div class="section-title">
+      <span>🎯 Hardware Calibration GIFs (Instant)</span>
+    </div>
+    <div class="cal-row">
+      <button type="button" class="cal-btn" data-cal="ruler">📏 Row &amp; Hedge Ruler</button>
+      <button type="button" class="cal-btn" data-cal="gamma_fade">🌗 Gamma Fade &amp; Twinkle</button>
+      <button type="button" class="cal-btn" data-cal="palette">🎨 Color Swatch</button>
+    </div>
+    <div class="tip">
+      Upload a calibration GIF to Govee and snap a photo/video to dial in your exact hedge row, fade gamma, and LED colors.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">
       <span>Saved Animations</span>
       <span id="galleryCount" style="font-weight:400;">0</span>
     </div>
@@ -381,6 +368,9 @@
   </section>
 
   <script>
+    const VIEW_MODES = ["window", "leds", "grid"];
+    const VIEW_LABELS = { window: "Window", leds: "Dark LEDs", grid: "Grid" };
+
     const state = {
       currentId: null,
       meta: null,
@@ -388,7 +378,15 @@
       playing: true,
       frameIdx: 0,
       timer: null,
-      ledMode: true,
+      viewModeIdx: 0,
+      backdropImg: null,
+    };
+
+    const bgImg = new Image();
+    bgImg.src = "/static/window-backdrop.jpg";
+    bgImg.onload = () => {
+      state.backdropImg = bgImg;
+      if (state.preview) drawFrame(state.frameIdx);
     };
 
     const $ = (id) => document.getElementById(id);
@@ -413,8 +411,9 @@
       const { width, height, frames } = state.preview;
       const frame = frames[idx % frames.length];
       const hex = frame.p;
+      const mode = VIEW_MODES[state.viewModeIdx];
 
-      const cell = Math.max(10, Math.min(18, Math.floor(340 / width)));
+      const cell = Math.max(11, Math.min(18, Math.floor(360 / width)));
       const cw = width * cell;
       const ch = height * cell;
       if (canvas.width !== cw || canvas.height !== ch) {
@@ -422,12 +421,17 @@
         canvas.height = ch;
       }
 
+      ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = "#030407";
       ctx.fillRect(0, 0, cw, ch);
 
-      if (state.ledMode) {
+      if (mode === "window" && state.backdropImg) {
+        ctx.drawImage(state.backdropImg, 0, 0, cw, ch);
+      }
+
+      if (mode !== "grid") {
         // Subtle vertical curtain wires
-        ctx.strokeStyle = "rgba(148,163,184,0.10)";
+        ctx.strokeStyle = mode === "window" ? "rgba(226,232,240,0.14)" : "rgba(148,163,184,0.12)";
         ctx.lineWidth = 1;
         for (let x = 0; x < width; x++) {
           const cx = x * cell + cell / 2;
@@ -438,7 +442,20 @@
         }
       }
 
-      const radius = cell * 0.36;
+      // Draw subtle hedge-line guide at row 19 when safe zone is relevant (in leds/grid modes)
+      if (mode !== "window" && height >= 22) {
+        const hy = 20 * cell;
+        ctx.save();
+        ctx.strokeStyle = "rgba(34,197,94,0.35)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, hy);
+        ctx.lineTo(cw, hy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const radius = cell * 0.24;
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const off = (y * width + x) * 6;
@@ -446,27 +463,39 @@
           const g = parseInt(hex.slice(off + 2, off + 4), 16);
           const b = parseInt(hex.slice(off + 4, off + 6), 16);
 
-          if (!state.ledMode) {
+          if (mode === "grid") {
             ctx.fillStyle = `rgb(${r},${g},${b})`;
             ctx.fillRect(x * cell, y * cell, cell - 1, cell - 1);
           } else {
             const cx = x * cell + cell / 2;
             const cy = y * cell + cell / 2;
             const lum = r + g + b;
-            if (lum < 12) {
-              // Off LED bead
-              ctx.fillStyle = "rgba(45,55,72,0.28)";
+            if (lum < 10) {
+              ctx.globalCompositeOperation = "source-over";
+              ctx.fillStyle = "rgba(60,70,90,0.22)";
               ctx.beginPath();
-              ctx.arc(cx, cy, radius * 0.65, 0, Math.PI * 2);
+              ctx.arc(cx, cy, radius * 0.7, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              // Soft glow halo
-              ctx.fillStyle = `rgba(${r},${g},${b},0.28)`;
+              // Additive radial bloom matching real Govee pinpoint LEDs
+              ctx.globalCompositeOperation = "lighter";
+              const intensity = Math.min(1, lum / 420);
+              const bloomR = cell * (0.65 + 0.55 * intensity);
+              const grad = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, bloomR);
+              grad.addColorStop(0, `rgba(${r},${g},${b},0.92)`);
+              grad.addColorStop(0.35, `rgba(${r},${g},${b},0.35)`);
+              grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+              ctx.fillStyle = grad;
               ctx.beginPath();
-              ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
+              ctx.arc(cx, cy, bloomR, 0, Math.PI * 2);
               ctx.fill();
-              // Bright LED core
-              ctx.fillStyle = `rgb(${r},${g},${b})`;
+
+              // Bright pinpoint diode core (slightly white-hot at high brightness)
+              const wr = Math.min(255, Math.round(r + (255 - r) * 0.45 * intensity));
+              const wg = Math.min(255, Math.round(g + (255 - g) * 0.45 * intensity));
+              const wb = Math.min(255, Math.round(b + (255 - b) * 0.45 * intensity));
+              ctx.globalCompositeOperation = "source-over";
+              ctx.fillStyle = `rgb(${wr},${wg},${wb})`;
               ctx.beginPath();
               ctx.arc(cx, cy, radius, 0, Math.PI * 2);
               ctx.fill();
@@ -474,6 +503,7 @@
           }
         }
       }
+      ctx.globalCompositeOperation = "source-over";
       $("scrubber").value = idx;
     }
 
@@ -517,6 +547,7 @@
 
       scheduleNext();
       refreshGallery();
+      $("previewCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     async function refreshGallery() {
@@ -527,7 +558,7 @@
         $("galleryCount").textContent = `${items.length}`;
         const grid = $("galleryGrid");
         if (!items.length) {
-          grid.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">No animations yet — generate your first one above!</div>`;
+          grid.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">No animations yet — generate one above or tap a Calibration GIF!</div>`;
           return;
         }
         grid.innerHTML = items.map((item) => `
@@ -595,13 +626,14 @@
         return;
       }
       const { width, height } = getGridSize();
+      const safe_bottom_row = $("safeZoneToggle").checked ? Math.min(19, height - 1) : height - 1;
       $("generateBtn").disabled = true;
       setStatus(`Asking Gemini to code your ${width}×${height} LED animation...`, false, true);
       try {
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, width, height }),
+          body: JSON.stringify({ prompt, width, height, safe_bottom_row }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Generation failed");
@@ -637,6 +669,27 @@
       }
     });
 
+    document.querySelectorAll(".cal-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const kind = btn.dataset.cal;
+        const { width, height } = getGridSize();
+        setStatus(`Building ${kind} calibration GIF...`, false, true);
+        try {
+          const res = await fetch(`/api/calibration/${kind}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ width, height }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Calibration build failed");
+          loadAnimationPayload(data);
+          setStatus("");
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      });
+    });
+
     $("playPauseBtn").addEventListener("click", () => {
       state.playing = !state.playing;
       $("playPauseBtn").textContent = state.playing ? "⏸" : "▶";
@@ -653,8 +706,8 @@
     });
 
     $("viewModeBtn").addEventListener("click", () => {
-      state.ledMode = !state.ledMode;
-      $("viewModeBtn").textContent = state.ledMode ? "LEDs" : "Grid";
+      state.viewModeIdx = (state.viewModeIdx + 1) % VIEW_MODES.length;
+      $("viewModeBtn").textContent = VIEW_LABELS[VIEW_MODES[state.viewModeIdx]];
       drawFrame(state.frameIdx);
     });
 

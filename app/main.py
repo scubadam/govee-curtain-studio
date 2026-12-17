@@ -8,13 +8,14 @@ import shutil
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from app.calibration import CALIBRATION_SCRIPTS
 from app.generator import (
     fix_animation_code,
     generate_animation_code,
@@ -33,22 +34,29 @@ PRESETS = [
     {"id": "H70B3x2", "name": "Curtain Lights 2 (2x Spliced)", "width": 40, "height": 26},
 ]
 
-app = FastAPI(title="Govee Curtain GIF Studio", version="0.1.0")
+app = FastAPI(title="Govee Curtain GIF Studio", version="0.2.0")
 
 
 class GenerateRequest(BaseModel):
     prompt: str = Field(..., min_length=3, max_length=2000)
     width: int = Field(default=20, ge=8, le=80)
     height: int = Field(default=26, ge=8, le=80)
+    safe_bottom_row: Optional[int] = Field(default=19, ge=8, le=80)
 
 
 class RefineRequest(BaseModel):
     instruction: str = Field(..., min_length=2, max_length=2000)
+    safe_bottom_row: Optional[int] = Field(default=None, ge=8, le=80)
 
 
 class RunCodeRequest(BaseModel):
     title: str = Field(default="Custom Script", max_length=80)
     code: str = Field(..., min_length=10, max_length=40000)
+    width: int = Field(default=20, ge=8, le=80)
+    height: int = Field(default=26, ge=8, le=80)
+
+
+class CalibrationRequest(BaseModel):
     width: int = Field(default=20, ge=8, le=80)
     height: int = Field(default=26, ge=8, le=80)
 
@@ -71,7 +79,6 @@ def _render_with_autoheal(code: str, title: str, width: int, height: int, out_di
         render_meta = render_animation(code, width, height, out_dir)
         return title, code, render_meta
     except SandboxError as first_err:
-        # One automatic Gemini self-heal pass
         try:
             fixed_title, fixed_code = fix_animation_code(code, str(first_err), width, height)
             render_meta = render_animation(fixed_code, width, height, out_dir)
@@ -111,11 +118,7 @@ def get_animation(anim_id: str) -> dict[str, Any]:
     meta = _load_meta(anim_dir)
     code = (anim_dir / "anim.py").read_text(encoding="utf-8") if (anim_dir / "anim.py").exists() else ""
     preview = extract_preview_frames(anim_dir / "native.gif")
-    return {
-        "meta": meta,
-        "code": code,
-        "preview": preview,
-    }
+    return {"meta": meta, "code": code, "preview": preview}
 
 
 @app.get("/api/animations/{anim_id}/gif")
@@ -136,6 +139,36 @@ def download_gif(anim_id: str, scale: int = Query(default=1, ge=1, le=5)) -> Fil
     )
 
 
+@app.post("/api/calibration/{kind}")
+def api_calibration(kind: str, req: CalibrationRequest) -> dict[str, Any]:
+    spec = CALIBRATION_SCRIPTS.get(kind)
+    if not spec:
+        raise HTTPException(status_code=404, detail=f"Unknown calibration kind: {kind}")
+
+    ANIM_DIR.mkdir(parents=True, exist_ok=True)
+    anim_id = f"cal-{kind}-{req.width}x{req.height}"
+    anim_dir = ANIM_DIR / anim_id
+
+    try:
+        render_meta = render_animation(spec["code"], req.width, req.height, anim_dir)
+    except SandboxError as exc:
+        shutil.rmtree(anim_dir, ignore_errors=True)
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    meta = {
+        "id": anim_id,
+        "title": spec["title"],
+        "prompt": spec["description"],
+        "history": [spec["description"]],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        **render_meta,
+    }
+    (anim_dir / "anim.py").write_text(spec["code"], encoding="utf-8")
+    (anim_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    preview = extract_preview_frames(anim_dir / "native.gif")
+    return {"meta": meta, "code": spec["code"], "preview": preview}
+
+
 @app.post("/api/generate")
 def api_generate(req: GenerateRequest) -> dict[str, Any]:
     ANIM_DIR.mkdir(parents=True, exist_ok=True)
@@ -143,7 +176,7 @@ def api_generate(req: GenerateRequest) -> dict[str, Any]:
     anim_dir = ANIM_DIR / anim_id
 
     try:
-        title, code = generate_animation_code(req.prompt, req.width, req.height)
+        title, code = generate_animation_code(req.prompt, req.width, req.height, req.safe_bottom_row)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Gemini generation failed: {exc}") from exc
 
@@ -157,6 +190,7 @@ def api_generate(req: GenerateRequest) -> dict[str, Any]:
         "id": anim_id,
         "title": title,
         "prompt": req.prompt,
+        "safe_bottom_row": req.safe_bottom_row,
         "history": [req.prompt],
         "created_at": datetime.now(timezone.utc).isoformat(),
         **render_meta,
@@ -174,9 +208,10 @@ def api_refine(anim_id: str, req: RefineRequest) -> dict[str, Any]:
     old_code = (anim_dir / "anim.py").read_text(encoding="utf-8")
     width = int(old_meta["width"])
     height = int(old_meta["height"])
+    safe_row = req.safe_bottom_row if req.safe_bottom_row is not None else old_meta.get("safe_bottom_row")
 
     try:
-        title, code = refine_animation_code(old_code, old_meta.get("title", ""), req.instruction, width, height)
+        title, code = refine_animation_code(old_code, old_meta.get("title", ""), req.instruction, width, height, safe_row)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Gemini refinement failed: {exc}") from exc
 
@@ -185,6 +220,7 @@ def api_refine(anim_id: str, req: RefineRequest) -> dict[str, Any]:
     meta = {
         **old_meta,
         "title": title,
+        "safe_bottom_row": safe_row,
         "history": history,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         **render_meta,
@@ -197,7 +233,6 @@ def api_refine(anim_id: str, req: RefineRequest) -> dict[str, Any]:
 
 @app.post("/api/run-code")
 def api_run_code(req: RunCodeRequest) -> dict[str, Any]:
-    """Directly execute user-edited Python animation code without calling Gemini."""
     ANIM_DIR.mkdir(parents=True, exist_ok=True)
     anim_id = uuid.uuid4().hex[:10]
     anim_dir = ANIM_DIR / anim_id
@@ -229,7 +264,6 @@ def delete_animation(anim_id: str) -> JSONResponse:
     return JSONResponse({"deleted": anim_id})
 
 
-# Serve SPA/PWA static assets
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
