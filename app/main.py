@@ -41,7 +41,7 @@ class GenerateRequest(BaseModel):
     prompt: str = Field(..., min_length=3, max_length=2000)
     width: int = Field(default=20, ge=8, le=80)
     height: int = Field(default=26, ge=8, le=80)
-    safe_bottom_row: Optional[int] = Field(default=19, ge=8, le=80)
+    safe_bottom_row: Optional[int] = Field(default=16, ge=8, le=80)
 
 
 class RefineRequest(BaseModel):

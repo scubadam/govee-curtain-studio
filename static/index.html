@@ -295,7 +295,7 @@
     <div class="options-bar">
       <label class="toggle-label">
         <input id="safeZoneToggle" type="checkbox" checked />
-        <span>Window Safe Zone (keep icons above hedge, rows 2–19)</span>
+        <span>Window Safe Zone (calibrated: rows 1–16 above hedge)</span>
       </label>
     </div>
     <button id="generateBtn" class="btn btn-primary" type="button">✨ Generate LED Animation</button>
@@ -442,9 +442,9 @@
         }
       }
 
-      // Draw subtle hedge-line guide at row 19 when safe zone is relevant (in leds/grid modes)
-      if (mode !== "window" && height >= 22) {
-        const hy = 20 * cell;
+      // Draw calibrated hedge-line guide at row 16.5 (sill = row 15, hedge starts row 17)
+      if (mode !== "window" && height >= 20) {
+        const hy = 16.5 * cell;
         ctx.save();
         ctx.strokeStyle = "rgba(34,197,94,0.35)";
         ctx.setLineDash([4, 4]);
@@ -626,7 +626,7 @@
         return;
       }
       const { width, height } = getGridSize();
-      const safe_bottom_row = $("safeZoneToggle").checked ? Math.min(19, height - 1) : height - 1;
+      const safe_bottom_row = $("safeZoneToggle").checked ? Math.min(16, height - 1) : height - 1;
       $("generateBtn").disabled = true;
       setStatus(`Asking Gemini to code your ${width}×${height} LED animation...`, false, true);
       try {
